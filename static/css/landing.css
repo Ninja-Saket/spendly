@@ -1,0 +1,210 @@
+/* ------------------------------------------------------------------ */
+/* Landing page — hero section                                         */
+/* ------------------------------------------------------------------ */
+
+.landing-hero {
+    --lh-green: #3f9a6e;
+    --lh-green-dark: #2b6b4c;
+    --lh-mint-bg: #e9f6ef;
+    --lh-mint-border: #bfe3cf;
+    --lh-red: #d14b3f;
+    --lh-label: #8a8a8a;
+    --lh-track: #efede7;
+
+    background: var(--paper-card);
+    padding: 5rem 2rem 5rem;
+    text-align: center;
+}
+
+.landing-hero-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+/* Badge */
+
+.landing-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--lh-mint-bg);
+    border: 1px solid var(--lh-mint-border);
+    color: var(--lh-green-dark);
+    font-size: 1.2rem;
+    font-weight: 500;
+    padding: 0.3rem 1.4rem;
+    border-radius: 999px;
+    margin-bottom: 2.25rem;
+}
+
+.landing-hero-badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--lh-green);
+}
+
+/* Headline */
+
+.landing-hero-title {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: clamp(2.5rem, 7vw, 4.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin-bottom: 1.75rem;
+}
+
+.landing-hero-accent { color: var(--lh-green); }
+
+.landing-hero-subtitle {
+    font-size: 1.6rem;
+    line-height: 1.7;
+    color: var(--ink-muted);
+    max-width: 680px;
+    margin: 0 auto 3.5rem;
+}
+
+/* Buttons */
+
+.landing-hero-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-bottom: 4.5rem;
+}
+
+.landing-hero-btn {
+    display: inline-block;
+    background: var(--ink);
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: 600;
+    line-height: 1.5;
+    padding: 0.95rem 2.5rem;
+    border-radius: var(--radius-md);
+    transition: background 0.2s;
+}
+
+.landing-hero-btn:hover { background: var(--accent); }
+
+/* Dashboard preview */
+
+.dash-preview {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.6rem 1.75rem 1.75rem;
+    text-align: left;
+}
+
+.dash-dots {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+}
+
+.dash-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+}
+
+.dash-dot-red    { background: #e8908f; }
+.dash-dot-yellow { background: #f2c56e; }
+.dash-dot-green  { background: #a9dcc4; }
+
+.dash-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.1rem;
+    margin-bottom: 1.1rem;
+}
+
+.dash-stat,
+.dash-bars {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.dash-stat { padding: 1.4rem 1.65rem; }
+
+.dash-stat-label {
+    font-size: 1.15rem;
+    color: var(--lh-label);
+    margin-bottom: 0.5rem;
+}
+
+.dash-stat-value {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+}
+
+.dash-stat-meta {
+    font-size: 1.15rem;
+    color: var(--ink-faint);
+}
+
+.dash-stat-meta-up   { color: var(--lh-red); }
+.dash-stat-meta-good { color: var(--lh-green); }
+
+.dash-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.35rem 1.65rem;
+}
+
+.dash-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.dash-bar-label {
+    width: 4.25rem;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 1.25rem;
+    color: var(--ink-soft);
+}
+
+.dash-bar-track {
+    flex: 1;
+    height: 12px;
+    background: var(--lh-track);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.dash-bar {
+    height: 100%;
+    border-radius: 999px;
+}
+
+.dash-bar-food   { background: #e4a240; }
+.dash-bar-travel { background: #4b86d8; }
+.dash-bar-bills  { background: #7f72d3; }
+
+/* Responsive */
+
+@media (max-width: 700px) {
+    .landing-hero { padding: 3.5rem 1rem 3.5rem; }
+    .landing-hero-badge { font-size: 0.95rem; padding: 0.4rem 1.1rem; }
+    .landing-hero-title { font-size: clamp(1.9rem, 9vw, 2.5rem); }
+    .landing-hero-subtitle { font-size: 1.15rem; }
+    .landing-hero-btn { font-size: 1.15rem; }
+    .dash-stat-label, .dash-stat-meta { font-size: 1rem; }
+    .landing-hero-actions { margin-bottom: 3rem; }
+    .landing-hero-btn { width: 100%; max-width: 320px; }
+    .dash-preview { padding: 1.25rem; }
+    .dash-stats { grid-template-columns: 1fr; }
+    .dash-bar-row { gap: 1rem; }
+    .dash-bar-label { width: 3.75rem; font-size: 1rem; }
+}
