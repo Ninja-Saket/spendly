@@ -553,6 +553,11 @@ a { color: inherit; text-decoration: none; }
 
 .legal-body ul li::marker { color: var(--accent); }
 
+.legal-body strong {
+    font-weight: 600;
+    color: var(--ink);
+}
+
 .legal-body p { margin-bottom: 1rem; }
 
 .legal-body ul {
