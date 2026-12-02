@@ -90,6 +90,12 @@
 
 .landing-hero-btn:hover { background: var(--accent); }
 
+button.landing-hero-btn {
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
+}
+
 /* Dashboard preview */
 
 .dash-preview {
@@ -192,6 +198,78 @@
 .dash-bar-travel { background: #4b86d8; }
 .dash-bar-bills  { background: #7f72d3; }
 
+/* ------------------------------------------------------------------ */
+/* "See how it works" video modal                                      */
+/* ------------------------------------------------------------------ */
+
+.video-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: rgba(15, 15, 15, 0.75);
+    animation: video-modal-fade 0.2s ease-out;
+}
+
+.video-modal[hidden] { display: none; }
+
+.video-modal-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 960px;
+    background: var(--ink);
+    border-radius: var(--radius-lg);
+    padding: 0.75rem;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+}
+
+.video-modal-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #000;
+}
+
+.video-modal-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.video-modal-close {
+    position: absolute;
+    top: -0.9rem;
+    right: -0.9rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: none;
+    border-radius: 50%;
+    background: var(--paper-card);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    transition: background 0.2s, color 0.2s;
+}
+
+.video-modal-close:hover {
+    background: var(--accent);
+    color: #fff;
+}
+
+@keyframes video-modal-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
 /* Responsive */
 
 @media (max-width: 700px) {
@@ -207,4 +285,7 @@
     .dash-stats { grid-template-columns: 1fr; }
     .dash-bar-row { gap: 1rem; }
     .dash-bar-label { width: 3.75rem; font-size: 1rem; }
+    .video-modal { padding: 1rem; }
+    .video-modal-dialog { padding: 0.5rem; }
+    .video-modal-close { top: -0.75rem; right: -0.5rem; }
 }

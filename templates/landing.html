@@ -27,7 +27,8 @@
 
         <div class="landing-hero-actions">
             <a href="{{ url_for('register') }}" class="landing-hero-btn">Create free account</a>
-            <a href="#" class="landing-hero-btn">See how it works</a>
+            <button type="button" class="landing-hero-btn" id="how-it-works-btn"
+                    aria-haspopup="dialog" aria-controls="video-modal">See how it works</button>
         </div>
 
         <div class="dash-preview" aria-hidden="true">
@@ -107,4 +108,65 @@
     </div>
 </section>
 
+<!-- "See how it works" video modal -->
+<!-- Replace data-video-id with the real YouTube video ID -->
+<div class="video-modal" id="video-modal" data-video-id="aqz-KE-bpKQ"
+     role="dialog" aria-modal="true" aria-label="How Spendly works" hidden>
+    <div class="video-modal-dialog">
+        <button type="button" class="video-modal-close" aria-label="Close video">&times;</button>
+        <div class="video-modal-frame">
+            <iframe title="How Spendly works"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var openBtn  = document.getElementById('how-it-works-btn');
+    var modal    = document.getElementById('video-modal');
+    if (!openBtn || !modal) return;
+
+    var dialog   = modal.querySelector('.video-modal-dialog');
+    var closeBtn = modal.querySelector('.video-modal-close');
+    var iframe   = modal.querySelector('iframe');
+    var videoId  = modal.getAttribute('data-video-id');
+
+    function openModal() {
+        // Load the player only when opened, so nothing plays in the background.
+        iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) +
+                     '?autoplay=1&rel=0';
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        document.addEventListener('keydown', onKeydown);
+        closeBtn.focus();
+    }
+
+    function closeModal() {
+        // Removing the src tears down the player, which stops playback.
+        iframe.src = 'about:blank';
+        modal.hidden = true;
+        document.body.style.overflow = '';
+        document.removeEventListener('keydown', onKeydown);
+        openBtn.focus();
+    }
+
+    function onKeydown(e) {
+        if (e.key === 'Escape') closeModal();
+    }
+
+    openBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+
+    // Clicking the dark overlay (anywhere outside the dialog) closes the modal.
+    modal.addEventListener('click', function (e) {
+        if (!dialog.contains(e.target)) closeModal();
+    });
+})();
+</script>
 {% endblock %}
