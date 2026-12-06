@@ -93,9 +93,9 @@ pytest -s
 | Route | Status |
 |---|---|
 | `GET /` | Implemented — renders `landing.html` |
-| `GET, POST /register` | Implemented — GET renders `register.html`; POST validates and creates the user (Step 2) |
-| `GET /login` | Implemented — renders `login.html` |
-| `GET /logout` | Stub — Step 3 |
+| `GET, POST /register` | Implemented — GET renders `register.html`; POST validates and creates the user (Step 2); both redirect to `/profile` if signed in (Step 3) |
+| `GET, POST /login` | Implemented — GET renders `login.html` (redirects to `/profile` if signed in); POST authenticates and starts the session (Step 3) |
+| `GET /logout` | Implemented — clears the session, flashes, redirects to `/login` (Step 3) |
 | `GET /profile` | Stub — Step 4 |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |

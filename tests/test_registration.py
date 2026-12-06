@@ -3,7 +3,7 @@ import sys
 import pytest
 from werkzeug.security import check_password_hash
 
-from database.db import create_user, get_db, init_db, seed_db
+from database.db import create_user, get_db
 
 REQUIRED_MSG = "All fields are required."
 EMAIL_MSG = "Please enter a valid email address."
@@ -12,20 +12,6 @@ DUPLICATE_MSG = "An account with this email already exists."
 SUCCESS_MSG = "Account created — please sign in."
 
 VALID = {"name": "Alice", "email": "alice@example.com", "password": "secret123"}
-
-
-@pytest.fixture
-def fresh_db(app, db_path):
-    # `app` first: importing app.py seeds the session DB before db_path
-    # redirects DB_PATH to a fresh file for this test.
-    init_db()
-    return db_path
-
-
-@pytest.fixture
-def seeded_db(fresh_db):
-    seed_db()
-    return fresh_db
 
 
 def _post(client, **overrides):
