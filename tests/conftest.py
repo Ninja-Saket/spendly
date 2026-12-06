@@ -31,3 +31,17 @@ def app():
 
     flask_app.config.update(TESTING=True)
     return flask_app
+
+
+@pytest.fixture
+def fresh_db(app, db_path):
+    # `app` first: importing app.py seeds the session DB before db_path
+    # redirects DB_PATH to a fresh file for this test.
+    db_module.init_db()
+    return db_path
+
+
+@pytest.fixture
+def seeded_db(fresh_db):
+    db_module.seed_db()
+    return fresh_db
