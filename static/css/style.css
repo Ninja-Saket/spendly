@@ -19,8 +19,19 @@
     --border: #e4e1da;
     --border-soft: #eeebe4;
 
+    /* Category colours — one fixed colour per category (₹100 grid, swatches) */
+    --cat-food: var(--accent-2);
+    --cat-transport: #3d6f9e;
+    --cat-bills: #2f6b4f;
+    --cat-health: #c4607f;
+    --cat-entertainment: #5b3a6e;
+    --cat-shopping: #a34a2e;
+    --cat-other: #8a8580;
+
     --font-display: 'DM Serif Display', Georgia, serif;
     --font-body: 'DM Sans', system-ui, sans-serif;
+    /* Figures only: amounts, dates, counts. Falls back to DM Sans (has ₹). */
+    --font-mono: 'DM Mono', 'DM Sans', ui-monospace, monospace;
 
     --max-width: 1200px;
     --auth-width: 440px;

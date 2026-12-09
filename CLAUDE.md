@@ -17,10 +17,12 @@ spendly/
 │   └── *.html          # One template per page
 ├── static/
 │   ├── css/
-│   │   ├── style.css       # Global styles
-│   │   └── landing.css     # Landing-page-only styles
+│   │   ├── style.css       # Global styles + tokens (incl. --cat-*, --font-mono)
+│   │   ├── landing.css     # Landing-page-only styles
+│   │   └── profile.css     # Profile-page-only styles
 │   └── js/
 │       └── main.js         # Vanilla JS only
+├── tests/                  # pytest suites (fixtures in conftest.py)
 └── requirements.txt
 ```
 
@@ -96,7 +98,7 @@ pytest -s
 | `GET, POST /register` | Implemented — GET renders `register.html`; POST validates and creates the user (Step 2); both redirect to `/profile` if signed in (Step 3) |
 | `GET, POST /login` | Implemented — GET renders `login.html` (redirects to `/profile` if signed in); POST authenticates and starts the session (Step 3) |
 | `GET /logout` | Implemented — clears the session, flashes, redirects to `/login` (Step 3) |
-| `GET /profile` | Stub — Step 4 |
+| `GET /profile` | Implemented — auth guard + renders `profile.html` with hardcoded data from `app.py` (Step 4); DB wiring in Step 5 |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
@@ -114,4 +116,5 @@ pytest -s
 - **Never use JS frameworks** — the frontend is intentionally vanilla
 - **`database/db.py` is currently empty** — do not assume helpers exist until the step that implements them
 - **FK enforcement is manual** — SQLite foreign keys are off by default; `get_db()` must run `PRAGMA foreign_keys = ON` on every connection
+- **Category breakdown `percent` values must be ints summing to exactly 100** (largest-remainder rounding) — the profile page's ₹100 grid renders one square per percent
 - The app runs on **port 5001**, not the Flask default 5000 — don't change this
