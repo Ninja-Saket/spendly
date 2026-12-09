@@ -125,3 +125,15 @@ def test_app_starts_with_isolated_db(client):
     assert client.get("/").status_code == 200
     assert db.DB_PATH != os.path.join(db.BASE_DIR, "spendly.db")
     assert os.path.exists(db.DB_PATH)
+
+
+def test_get_user_by_id_returns_user(seeded):
+    demo = db.get_user_by_email("demo@spendly.com")
+    user = db.get_user_by_id(demo["id"])
+    assert set(user.keys()) == {"id", "name", "email", "created_at"}
+    assert user["name"] == "Demo User"
+    assert user["email"] == "demo@spendly.com"
+
+
+def test_get_user_by_id_unknown_returns_none(seeded):
+    assert db.get_user_by_id(9999) is None

@@ -140,3 +140,118 @@ def create_user(name, email, password):
         return cur.lastrowid
     finally:
         conn.close()
+
+
+def get_user_by_id(user_id):
+    """Return the users row (id, name, email, created_at) for `user_id`, or None."""
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT id, name, email, created_at FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+
+# --- Step 5: transaction history ---
+
+
+def get_user_expenses(user_id):
+    """Return `user_id`'s expenses as plain dicts, newest first.
+
+    Each dict has id, date, description, category and amount. Rows are
+    ordered by date DESC, then id DESC. Unknown or empty users give [].
+    """
+    conn = get_db()
+    try:
+        rows = conn.execute(
+            "SELECT id, date, description, category, amount "
+            "FROM expenses WHERE user_id = ? "
+            "ORDER BY date DESC, id DESC",
+            (user_id,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
+# --- Step 5: summary stats ---
+
+
+def get_expense_stats(user_id):
+    """Return all-time spending stats for `user_id` as a plain dict.
+
+    Keys: `total_spent` (float, rounded to 2 dp), `transaction_count` (int)
+    and `top_category` (the category with the largest total, ties broken by
+    category name ascending; None when the user has no expenses).
+    """
+    conn = get_db()
+    try:
+        totals = conn.execute(
+            "SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS total "
+            "FROM expenses WHERE user_id = ?",
+            (user_id,),
+        ).fetchone()
+        top = conn.execute(
+            "SELECT category FROM expenses WHERE user_id = ? "
+            "GROUP BY category "
+            "ORDER BY ROUND(SUM(amount), 2) DESC, category ASC LIMIT 1",
+            (user_id,),
+        ).fetchone()
+        return {
+            "total_spent": round(float(totals["total"]), 2),
+            "transaction_count": int(totals["n"]),
+            "top_category": top["category"] if top else None,
+        }
+    finally:
+        conn.close()
+
+
+# --- Step 5: category breakdown ---
+
+
+def _largest_remainder_percents(totals):
+    """Int percents summing to exactly 100 (largest-remainder rounding).
+
+    `totals` must already be ordered total DESC, name ASC; remainder ties go
+    to the larger total, then the earlier position. Works in integer paise so
+    comparisons are exact.
+    """
+    if not totals:
+        return []
+    paise = [max(round(t * 100), 0) for t in totals]
+    grand = sum(paise)
+    if grand == 0:  # all-zero guard: split evenly, keep sum == 100
+        paise, grand = [1] * len(totals), len(totals)
+    floors = [p * 100 // grand for p in paise]
+    remainders = [p * 100 % grand for p in paise]
+    order = sorted(range(len(paise)), key=lambda i: (-remainders[i], -paise[i], i))
+    for i in order[:100 - sum(floors)]:
+        floors[i] += 1
+    return floors
+
+
+def get_category_breakdown(user_id):
+    """Return this user's spend per category with int percents summing to 100.
+
+    A list of {"category", "total", "percent"} dicts, one per category the
+    user has spent in, sorted by total DESC then category ASC. `total` is
+    rounded to 2 dp. Empty list if the user has no expenses.
+    """
+    conn = get_db()
+    try:
+        rows = conn.execute(
+            "SELECT category, ROUND(SUM(amount), 2) AS total "
+            "FROM expenses WHERE user_id = ? "
+            "GROUP BY category "
+            "ORDER BY total DESC, category ASC",
+            (user_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+    percents = _largest_remainder_percents([row["total"] for row in rows])
+    return [
+        {"category": row["category"], "total": float(row["total"]), "percent": percent}
+        for row, percent in zip(rows, percents)
+    ]

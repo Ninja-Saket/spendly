@@ -1,6 +1,6 @@
 import os
 import sqlite3
-from datetime import date
+from datetime import date, datetime
 
 from flask import (
     Flask,
@@ -15,7 +15,11 @@ from flask import (
 from database.db import (
     authenticate_user,
     create_user,
+    get_category_breakdown,
+    get_expense_stats,
     get_user_by_email,
+    get_user_by_id,
+    get_user_expenses,
     init_db,
     seed_db,
 )
@@ -87,52 +91,6 @@ def landing():
 DUPLICATE_EMAIL_ERROR = "An account with this email already exists."
 LOGIN_REQUIRED_ERROR = "Email and password are required."
 LOGIN_INVALID_ERROR = "Invalid email or password."
-
-
-# ------------------------------------------------------------------ #
-# Step 4: hardcoded profile data — replaced by DB queries in Step 5   #
-# ------------------------------------------------------------------ #
-
-PROFILE_USER = {
-    "name": "Demo User",
-    "email": "demo@spendly.com",
-    "member_since": "March 2026",
-}
-
-# Keys mirror the `expenses` columns; newest first.
-PROFILE_TRANSACTIONS = [
-    {"date": "2026-12-07", "description": "Groceries — BigBasket", "category": "Food", "amount": 2340.50},
-    {"date": "2026-12-06", "description": "Uber to airport", "category": "Transport", "amount": 845.00},
-    {"date": "2026-12-05", "description": "Electricity bill", "category": "Bills", "amount": 2860.00},
-    {"date": "2026-12-04", "description": "Pharmacy — vitamins", "category": "Health", "amount": 1215.75},
-    {"date": "2026-12-03", "description": "Movie tickets", "category": "Entertainment", "amount": 780.00},
-    {"date": "2026-12-02", "description": "Running shoes", "category": "Shopping", "amount": 3499.00},
-    {"date": "2026-12-01", "description": "Broadband — monthly", "category": "Bills", "amount": 1199.00},
-    {"date": "2026-11-29", "description": "Dinner with friends", "category": "Food", "amount": 1860.00},
-    {"date": "2026-11-27", "description": "Metro card top-up", "category": "Transport", "amount": 500.00},
-    {"date": "2026-11-25", "description": "Birthday gift", "category": "Other", "amount": 1250.00},
-    {"date": "2026-11-22", "description": "Swiggy order", "category": "Food", "amount": 489.25},
-    {"date": "2026-11-20", "description": "Mobile postpaid bill", "category": "Bills", "amount": 999.00},
-]
-
-PROFILE_STATS = {
-    "total_spent": 17837.50,
-    "transaction_count": 12,
-    "top_category": "Bills",
-}
-
-# Sorted by total, descending. `percent` is an int and the values sum to
-# exactly 100 (largest-remainder rounding): the ₹100 grid draws one square
-# per percent.
-PROFILE_CATEGORY_BREAKDOWN = [
-    {"category": "Bills", "total": 5058.00, "percent": 28},
-    {"category": "Food", "total": 4689.75, "percent": 26},
-    {"category": "Shopping", "total": 3499.00, "percent": 20},
-    {"category": "Transport", "total": 1345.00, "percent": 8},
-    {"category": "Other", "total": 1250.00, "percent": 7},
-    {"category": "Health", "total": 1215.75, "percent": 7},
-    {"category": "Entertainment", "total": 780.00, "percent": 4},
-]
 
 
 def _validate_registration(name, email, password):
@@ -216,16 +174,34 @@ def logout():
     return redirect(url_for("login"))
 
 
+def _member_since(created_at):
+    """Format a users.created_at timestamp as 'December 2026' ('' if missing)."""
+    if not created_at:
+        return ""
+    return datetime.fromisoformat(created_at).strftime("%B %Y")
+
+
 @app.route("/profile")
 def profile():
-    if not session.get("user_id"):
+    user_id = session.get("user_id")
+    if not user_id:
         return redirect(url_for("login"))
+
+    user = get_user_by_id(user_id)
+    if user is None:
+        session.clear()
+        return redirect(url_for("login"))
+
     return render_template(
         "profile.html",
-        user=PROFILE_USER,
-        stats=PROFILE_STATS,
-        transactions=PROFILE_TRANSACTIONS,
-        category_breakdown=PROFILE_CATEGORY_BREAKDOWN,
+        user={
+            "name": user["name"],
+            "email": user["email"],
+            "member_since": _member_since(user["created_at"]),
+        },
+        stats=get_expense_stats(user_id),
+        transactions=get_user_expenses(user_id),
+        category_breakdown=get_category_breakdown(user_id),
     )
 
 
