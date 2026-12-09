@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Your profile — Spendly{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-page">
+
+    {# Identity band: who you are + the three headline figures #}
+    <section class="identity-band" aria-labelledby="profile-name">
+        <div class="identity">
+            <span class="identity-avatar" aria-hidden="true">{{ user.name|initials }}</span>
+            <div class="identity-text">
+                <h1 id="profile-name" class="identity-name">{{ user.name }}</h1>
+                <p class="identity-meta">
+                    <span>{{ user.email }}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Member since {{ user.member_since }}</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="ledger-wrap">
+            <dl class="ledger">
+                <div class="ledger-item">
+                    <dt>Total spent</dt>
+                    <dd class="ledger-value mono">{{ stats.total_spent|inr }}</dd>
+                </div>
+                <div class="ledger-item">
+                    <dt>Expenses</dt>
+                    <dd class="ledger-value mono">{{ stats.transaction_count }}</dd>
+                </div>
+                <div class="ledger-item cat-{{ (stats.top_category or 'other')|lower }}">
+                    <dt>Top category</dt>
+                    <dd class="ledger-value">
+                        {% if stats.top_category %}<span class="swatch" aria-hidden="true"></span>{{ stats.top_category }}{% else %}—{% endif %}
+                    </dd>
+                </div>
+            </dl>
+            {% if transactions %}
+            <p class="ledger-period mono">{{ transactions[-1].date|short_date }} – {{ transactions[0].date|short_date }}</p>
+            {% endif %}
+        </div>
+    </section>
+
+    {# The ₹100 grid: one square per percent of spending #}
+    <section class="spend" aria-labelledby="spend-heading">
+        {% if category_breakdown %}
+        {% set top = category_breakdown[0] %}
+        <h2 id="spend-heading" class="spend-statement">Of every ₹100 you spent, ₹{{ top.percent }} went to <em class="cat-{{ top.category|lower }}">{{ top.category }}</em>.</h2>
+
+        <figure class="spend-figure">
+            <div class="spend-grid" role="img" aria-label="Spending grid of 100 squares: {% for row in category_breakdown %}{{ row.category }} {{ row.percent }}{{ ', ' if not loop.last }}{% endfor %}.">
+                {%- for row in category_breakdown %}{% for _ in range(row.percent) %}<span class="spend-cell cat-{{ row.category|lower }}"></span>{% endfor %}{% endfor -%}
+            </div>
+            <figcaption class="spend-caption">Each square is ₹1 of every ₹100.</figcaption>
+        </figure>
+
+        <div class="breakdown">
+            <h3 class="section-label">Breakdown by category</h3>
+            <ol class="legend">
+                {% for row in category_breakdown %}
+                <li class="legend-item cat-{{ row.category|lower }}">
+                    <span class="swatch" aria-hidden="true"></span>
+                    <span class="legend-name">{{ row.category }}</span>
+                    <span class="legend-amount mono">{{ row.total|inr }}</span>
+                    <span class="legend-percent mono">{{ row.percent }}%</span>
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
+        {% else %}
+        <h2 id="spend-heading" class="spend-statement">Your ₹100 grid fills in as you add expenses.</h2>
+
+        <figure class="spend-figure">
+            <div class="spend-grid" role="img" aria-label="Empty spending grid">
+                {%- for _ in range(100) %}<span class="spend-cell is-empty"></span>{% endfor -%}
+            </div>
+        </figure>
+
+        <p class="breakdown empty-note">No expenses yet. <a href="{{ url_for('add_expense') }}">Add your first one</a> to see where your money goes.</p>
+        {% endif %}
+    </section>
+
+    {# Recent expenses: passbook-style ledger #}
+    <section class="recent" aria-labelledby="recent-heading">
+        <h2 id="recent-heading" class="section-title">Recent expenses</h2>
+
+        {% if transactions %}
+        <div class="table-scroll" role="region" aria-labelledby="recent-heading" tabindex="0">
+            <table class="txn-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Category</th>
+                        <th scope="col" class="num">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for txn in transactions %}
+                    <tr class="txn-row">
+                        <td class="txn-date mono"><time datetime="{{ txn.date }}">{{ txn.date|short_date }}</time></td>
+                        <td class="txn-desc">{{ txn.description or "—" }}</td>
+                        <td><span class="cat-badge cat-{{ txn.category|lower }}"><span class="swatch" aria-hidden="true"></span>{{ txn.category }}</span></td>
+                        <td class="txn-amount mono num">{{ txn.amount|inr }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-note">No expenses yet. <a href="{{ url_for('add_expense') }}">Add your first one</a> to see where your money goes.</p>
+        {% endif %}
+    </section>
+
+</div>
+
+{% endblock %}

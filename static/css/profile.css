@@ -1,0 +1,466 @@
+/* ------------------------------------------------------------------ */
+/* Profile page — "Where your money went"                              */
+/* Signature: the ₹100 grid. The square is the page's only motif.      */
+/* ------------------------------------------------------------------ */
+
+.profile-page {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 3rem 2rem 5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3.5rem;
+}
+
+.mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ */
+/* Category colour plumbing                                            */
+/* .cat-* only sets --cat; only .spend-cell and .swatch paint with it. */
+/* ------------------------------------------------------------------ */
+
+.cat-food          { --cat: var(--cat-food); }
+.cat-transport     { --cat: var(--cat-transport); }
+.cat-bills         { --cat: var(--cat-bills); }
+.cat-health        { --cat: var(--cat-health); }
+.cat-entertainment { --cat: var(--cat-entertainment); }
+.cat-shopping      { --cat: var(--cat-shopping); }
+.cat-other         { --cat: var(--cat-other); }
+
+.spend-cell,
+.swatch {
+    background: var(--cat, var(--cat-other));
+    border-radius: 2px;
+}
+
+.swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    flex: none;
+}
+
+/* "Other" is unclassified spending: hatched rather than a flat fill */
+.spend-cell.cat-other,
+.cat-other .swatch {
+    background: repeating-linear-gradient(
+        135deg,
+        var(--cat-other) 0 2px,
+        var(--paper-card) 2px 4px
+    );
+}
+
+/* ------------------------------------------------------------------ */
+/* Identity band                                                       */
+/* ------------------------------------------------------------------ */
+
+.identity-band {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.identity {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.identity-text {
+    min-width: 0;
+}
+
+.identity-avatar {
+    width: 4rem;
+    height: 4rem;
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    border-radius: 2px;
+}
+
+.identity-name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.identity-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    margin-top: 0.35rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    overflow-wrap: anywhere;
+}
+
+/* Stats ledger: label/value pairs divided by hairlines, not cards */
+.ledger {
+    display: flex;
+}
+
+.ledger-item {
+    padding: 0 1.75rem;
+    border-left: 1px solid var(--border);
+}
+
+.ledger-item:first-child {
+    padding-left: 0;
+    border-left: none;
+}
+
+.ledger-item:last-child {
+    padding-right: 0;
+}
+
+.ledger dt {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+}
+
+.ledger-value {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--ink);
+}
+
+.ledger-period {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    text-align: right;
+}
+
+/* ------------------------------------------------------------------ */
+/* The ₹100 grid                                                       */
+/* ------------------------------------------------------------------ */
+
+.spend {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+    grid-template-areas:
+        "statement figure"
+        "breakdown figure";
+    column-gap: 4rem;
+    row-gap: 2rem;
+    align-items: start;
+}
+
+.spend-statement {
+    grid-area: statement;
+    max-width: 20ch;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.75rem, 3.5vw, 2.6rem);
+    line-height: 1.15;
+    color: var(--ink);
+}
+
+.spend-statement em {
+    font-style: italic;
+    text-decoration: underline;
+    text-decoration-color: var(--cat, var(--cat-other));
+    text-decoration-thickness: 0.1em;
+    text-underline-offset: 0.12em;
+}
+
+.spend-figure {
+    grid-area: figure;
+}
+
+.spend-grid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-rows: repeat(10, minmax(0, 1fr));
+    gap: 3px;
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 340px;
+}
+
+.spend-cell.is-empty {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.spend-caption {
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+}
+
+.breakdown {
+    grid-area: breakdown;
+}
+
+.section-label {
+    margin-bottom: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+}
+
+.legend {
+    list-style: none;
+    border-top: 1px solid var(--border);
+}
+
+.legend-item {
+    display: grid;
+    grid-template-columns: 0.75rem minmax(0, 1fr) auto 4ch;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 0.92rem;
+}
+
+.legend-name {
+    color: var(--ink-soft);
+}
+
+.legend-amount,
+.legend-percent {
+    text-align: right;
+}
+
+.legend-amount {
+    color: var(--ink);
+}
+
+.legend-percent {
+    color: var(--ink-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* Recent expenses — passbook-style table                              */
+/* ------------------------------------------------------------------ */
+
+.section-title {
+    margin-bottom: 1rem;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.6rem;
+    color: var(--ink);
+}
+
+.table-scroll {
+    overflow-x: auto;
+    border-top: 1px solid var(--ink);
+}
+
+.txn-table {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.txn-table th {
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.txn-table td {
+    padding: 0.8rem 0.75rem;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--ink-soft);
+    vertical-align: baseline;
+}
+
+.txn-table th:first-child,
+.txn-table td:first-child {
+    padding-left: 0;
+}
+
+.txn-table th:last-child,
+.txn-table td:last-child {
+    padding-right: 0;
+}
+
+.txn-table .num {
+    text-align: right;
+}
+
+.txn-row:hover {
+    background: var(--paper-warm);
+}
+
+.txn-date {
+    color: var(--ink-muted);
+    white-space: nowrap;
+}
+
+.txn-amount {
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.cat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------------ */
+/* Empty states + focus                                                */
+/* ------------------------------------------------------------------ */
+
+.empty-note {
+    color: var(--ink-muted);
+}
+
+.empty-note a {
+    color: var(--accent);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.profile-page a:focus-visible,
+.table-scroll:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion: the grid fills row by row, once                             */
+/* ------------------------------------------------------------------ */
+
+@keyframes cell-in {
+    from {
+        opacity: 0;
+        transform: scale(0.4);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* `backwards` hides cells during their delay, then releases control
+       so the hover dimming below can change opacity. */
+    .spend-cell {
+        animation: cell-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+
+    /* Equal specificity: the last matching rule wins, giving one delay per row */
+    .spend-cell:nth-child(n+11) { animation-delay: 35ms; }
+    .spend-cell:nth-child(n+21) { animation-delay: 70ms; }
+    .spend-cell:nth-child(n+31) { animation-delay: 105ms; }
+    .spend-cell:nth-child(n+41) { animation-delay: 140ms; }
+    .spend-cell:nth-child(n+51) { animation-delay: 175ms; }
+    .spend-cell:nth-child(n+61) { animation-delay: 210ms; }
+    .spend-cell:nth-child(n+71) { animation-delay: 245ms; }
+    .spend-cell:nth-child(n+81) { animation-delay: 280ms; }
+    .spend-cell:nth-child(n+91) { animation-delay: 315ms; }
+}
+
+/* Hovering a legend row isolates that category's squares */
+@media (hover: hover) {
+    .spend-cell {
+        transition: opacity 0.15s ease;
+    }
+
+    .spend:has(.legend-item.cat-food:hover) .spend-cell:not(.cat-food),
+    .spend:has(.legend-item.cat-transport:hover) .spend-cell:not(.cat-transport),
+    .spend:has(.legend-item.cat-bills:hover) .spend-cell:not(.cat-bills),
+    .spend:has(.legend-item.cat-health:hover) .spend-cell:not(.cat-health),
+    .spend:has(.legend-item.cat-entertainment:hover) .spend-cell:not(.cat-entertainment),
+    .spend:has(.legend-item.cat-shopping:hover) .spend-cell:not(.cat-shopping),
+    .spend:has(.legend-item.cat-other:hover) .spend-cell:not(.cat-other) {
+        opacity: 0.18;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+    .identity-band {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .ledger-period {
+        text-align: left;
+    }
+
+    .spend {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "statement"
+            "figure"
+            "breakdown";
+    }
+
+    .spend-grid {
+        max-width: 320px;
+    }
+}
+
+@media (max-width: 600px) {
+    .profile-page {
+        padding: 2rem 1rem 3rem;
+        gap: 2.5rem;
+    }
+
+    .identity-avatar {
+        width: 3.25rem;
+        height: 3.25rem;
+        font-size: 1.3rem;
+    }
+
+    /* Stats become passbook rows: label left, value right */
+    .ledger {
+        flex-direction: column;
+        border-top: 1px solid var(--border);
+    }
+
+    .ledger-item,
+    .ledger-item:first-child,
+    .ledger-item:last-child {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 0.65rem 0;
+        border-left: none;
+        border-bottom: 1px solid var(--border-soft);
+    }
+
+    .ledger-value {
+        margin-top: 0;
+        font-size: 1.15rem;
+    }
+
+    .spend-grid {
+        max-width: none;
+    }
+}
