@@ -24,7 +24,8 @@ spendly/
 │   ├── css/
 │   │   ├── style.css       # Global styles + tokens (incl. --cat-*, --font-mono)
 │   │   ├── landing.css     # Landing-page-only styles
-│   │   └── profile.css     # Profile-page-only styles
+│   │   ├── profile.css     # Profile-page-only styles
+│   │   └── analytics.css   # Analytics (coming soon) page styles
 │   └── js/
 │       └── main.js         # Vanilla JS only
 ├── tests/                  # pytest suites (fixtures in conftest.py)
@@ -104,6 +105,7 @@ pytest -s
 | `GET, POST /login` | Implemented — GET renders `login.html` (redirects to `/profile` if signed in); POST authenticates and starts the session (Step 3) |
 | `GET /logout` | Implemented — clears the session, flashes, redirects to `/login` (Step 3) |
 | `GET /profile` | Implemented — DB-backed (Step 5): auth guard, stale-session redirect, renders `profile.html` with the signed-in user's data from `database/db.py` helpers. Date filter (Step 6): optional `?date_from=`/`?date_to=` (inclusive `YYYY-MM-DD`) plus presets; invalid dates render 400 with an inline error and all-time data; filter state lives only in the URL |
+| `GET /analytics` | Implemented — "coming soon" page (`analytics.html`), same auth guard + stale-session redirect as `/profile`. Navbar shows "Analytics" only when signed in, marked `aria-current="page"` on this page (not `"true"`, which the profile date presets use) |
 | `GET /terms`, `GET /privacy` | Implemented — static pages |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |

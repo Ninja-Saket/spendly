@@ -114,6 +114,13 @@ a { color: inherit; text-decoration: none; }
 .nav-links a { color: var(--ink-muted); transition: color 0.2s; }
 .nav-links a:hover { color: var(--ink); }
 
+/* Current page in the navbar (set with aria-current="page" in base.html) */
+.nav-links a[aria-current="page"] {
+    color: var(--ink);
+    padding: 0.25rem 0;
+    border-bottom: 2px solid var(--accent);
+}
+
 .nav-cta {
     background: var(--ink) !important;
     color: var(--paper) !important;
@@ -649,6 +656,11 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (max-width: 600px) {
-    .nav-links a:not(.nav-cta) { display: none; }
+    /* Analytics stays visible: signed-in users have no other way to reach it.
+       The user's name is dropped instead so the bar still fits on phones. */
+    .nav-links a:not(.nav-cta):not(.nav-analytics),
+    .nav-user { display: none; }
+    .nav-links { gap: 1rem; }
+    .nav-cta { white-space: nowrap; }
     .hero { padding: 3rem 1rem 2rem; }
 }

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics — Spendly{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="analytics-page">
+
+    {# Soft glows behind the content (portfolio-inspired, Spendly tokens) #}
+    <div class="analytics-glow glow-hero" aria-hidden="true"></div>
+    <div class="analytics-glow glow-cards" aria-hidden="true"></div>
+    <div class="analytics-glow glow-peek" aria-hidden="true"></div>
+
+    {# Hero: orb + headline with the ringed word #}
+    <section class="analytics-hero" aria-labelledby="analytics-title">
+        <div class="analytics-orb" aria-hidden="true">
+            <span class="analytics-orb-core">
+                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+            </span>
+        </div>
+        <div class="analytics-hero-text">
+            <span class="hero-badge">Analytics · Coming soon</span>
+            <h1 id="analytics-title" class="analytics-title">Spending, seen<br><em class="analytics-ring">clearly.</em></h1>
+            <p class="analytics-tagline">Because if the numbers don't tell a story, what else can?</p>
+        </div>
+    </section>
+
+    {# Statement #}
+    <section class="analytics-statement" aria-labelledby="statement-heading">
+        <h2 id="statement-heading" class="statement-title">Analytics is coming soon.<span class="statement-caret" aria-hidden="true">|</span></h2>
+        <p class="statement-sub">We're building it now — here's a peek at what's planned.</p>
+        <p class="statement-lede">Your profile already shows where every ₹100 goes. Analytics will go further: trends over time, deeper category breakdowns and spending patterns you can actually act on.</p>
+    </section>
+
+    {# What's coming: 2x2 feature previews #}
+    <section class="analytics-coming" aria-labelledby="coming-heading">
+        <h2 id="coming-heading" class="analytics-section-title">What's coming</h2>
+        <ul class="feature-preview-grid">
+            <li class="feature-preview tone-accent">
+                <span class="feature-preview-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                </span>
+                <div class="feature-preview-text">
+                    <h3 class="feature-preview-title">Monthly trends</h3>
+                    <p class="feature-preview-body">See how this month compares with the last six, and spot the spikes early.</p>
+                    <span class="soon-pill">Coming soon</span>
+                </div>
+            </li>
+            <li class="feature-preview tone-transport">
+                <span class="feature-preview-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                </span>
+                <div class="feature-preview-text">
+                    <h3 class="feature-preview-title">Category deep-dives</h3>
+                    <p class="feature-preview-body">Drill into any category to see which expenses drive it, month by month.</p>
+                    <span class="soon-pill">Coming soon</span>
+                </div>
+            </li>
+            <li class="feature-preview tone-food">
+                <span class="feature-preview-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </span>
+                <div class="feature-preview-text">
+                    <h3 class="feature-preview-title">Spending rhythm</h3>
+                    <p class="feature-preview-body">A calendar view of the days you spend most: weekends, paydays, the lot.</p>
+                    <span class="soon-pill">Coming soon</span>
+                </div>
+            </li>
+            <li class="feature-preview tone-fun">
+                <span class="feature-preview-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </span>
+                <div class="feature-preview-text">
+                    <h3 class="feature-preview-title">Export your data</h3>
+                    <p class="feature-preview-body">Download any date range as a CSV for your own spreadsheets.</p>
+                    <span class="soon-pill">Coming soon</span>
+                </div>
+            </li>
+        </ul>
+    </section>
+
+    {# Sneak peek: illustrative chart (sample numbers, not the user's data) #}
+    <section class="analytics-peek" aria-labelledby="peek-heading">
+        <div class="peek-text">
+            <p class="peek-eyebrow">Sneak peek</p>
+            <h2 id="peek-heading" class="peek-title">Six months at a glance</h2>
+            <div class="peek-note">
+                <p>A stacked bar for every month, coloured by category, so you can see at a glance when food overtook bills.</p>
+            </div>
+            <div class="peek-actions">
+                <a href="{{ url_for('profile') }}" class="btn-primary">Back to your profile</a>
+                <span class="peek-hint">We'll switch it on here when it's ready.</span>
+            </div>
+        </div>
+
+        {% set chart_h = 342 %}
+        {% set bar_w = 59.33 %}
+        {% set seg_names = ["bills", "food", "transport", "fun"] %}
+        {% set preview_months = [
+            ("Jul", [40, 30, 24, 12]),
+            ("Aug", [52, 28, 30, 16]),
+            ("Sep", [36, 34, 22, 10]),
+            ("Oct", [60, 30, 36, 20]),
+            ("Nov", [48, 38, 28, 14]),
+            ("Dec", [70, 34, 40, 24]),
+        ] %}
+        <figure class="peek-chart" role="img" aria-label="Sample chart: six stacked monthly bars split into bills, food, transport and fun. Illustrative only, not your data.">
+            <figcaption class="peek-chart-head">
+                <span>Last 6 months</span>
+                <span class="peek-chart-tag mono">Preview</span>
+            </figcaption>
+            <svg class="peek-bars" viewBox="0 0 456 368" aria-hidden="true">
+                <defs>
+                    {% for label, segs in preview_months %}
+                    {% set total = (segs | sum) * 2 + 6 %}
+                    <clipPath id="peek-bar-{{ loop.index }}"><rect x="{{ '%.2f' | format(loop.index0 * (bar_w + 20)) }}" y="{{ chart_h - total }}" width="{{ bar_w }}" height="{{ total }}" rx="6"/></clipPath>
+                    {% endfor %}
+                </defs>
+                {% for label, segs in preview_months %}
+                {% set bar = loop.index %}
+                {% set x = '%.2f' | format(loop.index0 * (bar_w + 20)) %}
+                {% set ns = namespace(y=chart_h - ((segs | sum) * 2 + 6)) %}
+                <g clip-path="url(#peek-bar-{{ bar }})">
+                    {% for h in segs %}
+                    <rect class="seg seg-{{ seg_names[loop.index0] }}" x="{{ x }}" y="{{ ns.y }}" width="{{ bar_w }}" height="{{ h * 2 }}"/>
+                    {% set ns.y = ns.y + h * 2 + 2 %}
+                    {% endfor %}
+                </g>
+                <text class="peek-month" x="{{ '%.2f' | format(loop.index0 * (bar_w + 20) + bar_w / 2) }}" y="364" text-anchor="middle">{{ label }}</text>
+                {% endfor %}
+            </svg>
+            <ul class="peek-legend">
+                <li class="seg-bills"><span class="peek-swatch" aria-hidden="true"></span>Bills</li>
+                <li class="seg-food"><span class="peek-swatch" aria-hidden="true"></span>Food</li>
+                <li class="seg-transport"><span class="peek-swatch" aria-hidden="true"></span>Transport</li>
+                <li class="seg-fun"><span class="peek-swatch" aria-hidden="true"></span>Fun</li>
+            </ul>
+        </figure>
+    </section>
+
+</div>
+
+{% endblock %}
