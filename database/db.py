@@ -157,19 +157,28 @@ def get_user_by_id(user_id):
 # --- Step 5: transaction history ---
 
 
-def get_user_expenses(user_id):
+def _date_params(date_from, date_to):
+    """Each bound twice, for the static `(? IS NULL OR date >= ?)` pattern."""
+    return (date_from, date_from, date_to, date_to)
+
+
+def get_user_expenses(user_id, date_from=None, date_to=None):
     """Return `user_id`'s expenses as plain dicts, newest first.
 
     Each dict has id, date, description, category and amount. Rows are
     ordered by date DESC, then id DESC. Unknown or empty users give [].
+    `date_from`/`date_to` are optional inclusive ISO `YYYY-MM-DD` bounds;
+    None means unbounded on that side.
     """
     conn = get_db()
     try:
         rows = conn.execute(
             "SELECT id, date, description, category, amount "
             "FROM expenses WHERE user_id = ? "
+            "AND (? IS NULL OR date >= ?) "
+            "AND (? IS NULL OR date <= ?) "
             "ORDER BY date DESC, id DESC",
-            (user_id,),
+            (user_id, *_date_params(date_from, date_to)),
         ).fetchall()
         return [dict(row) for row in rows]
     finally:
@@ -179,25 +188,32 @@ def get_user_expenses(user_id):
 # --- Step 5: summary stats ---
 
 
-def get_expense_stats(user_id):
-    """Return all-time spending stats for `user_id` as a plain dict.
+def get_expense_stats(user_id, date_from=None, date_to=None):
+    """Return spending stats for `user_id` within an optional date range.
 
     Keys: `total_spent` (float, rounded to 2 dp), `transaction_count` (int)
     and `top_category` (the category with the largest total, ties broken by
-    category name ascending; None when the user has no expenses).
+    category name ascending; None when no expenses fall in the range).
+    `date_from`/`date_to` are optional inclusive ISO `YYYY-MM-DD` bounds;
+    None means unbounded on that side.
     """
+    params = (user_id, *_date_params(date_from, date_to))
     conn = get_db()
     try:
         totals = conn.execute(
             "SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS total "
-            "FROM expenses WHERE user_id = ?",
-            (user_id,),
+            "FROM expenses WHERE user_id = ? "
+            "AND (? IS NULL OR date >= ?) "
+            "AND (? IS NULL OR date <= ?)",
+            params,
         ).fetchone()
         top = conn.execute(
             "SELECT category FROM expenses WHERE user_id = ? "
+            "AND (? IS NULL OR date >= ?) "
+            "AND (? IS NULL OR date <= ?) "
             "GROUP BY category "
             "ORDER BY ROUND(SUM(amount), 2) DESC, category ASC LIMIT 1",
-            (user_id,),
+            params,
         ).fetchone()
         return {
             "total_spent": round(float(totals["total"]), 2),
@@ -232,21 +248,25 @@ def _largest_remainder_percents(totals):
     return floors
 
 
-def get_category_breakdown(user_id):
+def get_category_breakdown(user_id, date_from=None, date_to=None):
     """Return this user's spend per category with int percents summing to 100.
 
     A list of {"category", "total", "percent"} dicts, one per category the
     user has spent in, sorted by total DESC then category ASC. `total` is
-    rounded to 2 dp. Empty list if the user has no expenses.
+    rounded to 2 dp. Empty list if no expenses fall in the range.
+    `date_from`/`date_to` are optional inclusive ISO `YYYY-MM-DD` bounds;
+    None means unbounded on that side.
     """
     conn = get_db()
     try:
         rows = conn.execute(
             "SELECT category, ROUND(SUM(amount), 2) AS total "
             "FROM expenses WHERE user_id = ? "
+            "AND (? IS NULL OR date >= ?) "
+            "AND (? IS NULL OR date <= ?) "
             "GROUP BY category "
             "ORDER BY total DESC, category ASC",
-            (user_id,),
+            (user_id, *_date_params(date_from, date_to)),
         ).fetchall()
     finally:
         conn.close()

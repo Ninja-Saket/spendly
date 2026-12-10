@@ -15,6 +15,8 @@ spendly/
 │                       #   get_user_by_email(), authenticate_user(), create_user(),
 │                       #   get_user_by_id(), get_user_expenses(), get_expense_stats(),
 │                       #   get_category_breakdown()
+│                       #   (the 3 expense helpers take optional inclusive
+│                       #   ISO date_from/date_to bounds — Step 6)
 ├── templates/
 │   ├── base.html       # Shared layout — all templates must extend this
 │   └── *.html          # One template per page
@@ -101,7 +103,7 @@ pytest -s
 | `GET, POST /register` | Implemented — GET renders `register.html`; POST validates and creates the user (Step 2); both redirect to `/profile` if signed in (Step 3) |
 | `GET, POST /login` | Implemented — GET renders `login.html` (redirects to `/profile` if signed in); POST authenticates and starts the session (Step 3) |
 | `GET /logout` | Implemented — clears the session, flashes, redirects to `/login` (Step 3) |
-| `GET /profile` | Implemented — DB-backed (Step 5): auth guard, stale-session redirect, renders `profile.html` with the signed-in user's data from `database/db.py` helpers |
+| `GET /profile` | Implemented — DB-backed (Step 5): auth guard, stale-session redirect, renders `profile.html` with the signed-in user's data from `database/db.py` helpers. Date filter (Step 6): optional `?date_from=`/`?date_to=` (inclusive `YYYY-MM-DD`) plus presets; invalid dates render 400 with an inline error and all-time data; filter state lives only in the URL |
 | `GET /terms`, `GET /privacy` | Implemented — static pages |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |

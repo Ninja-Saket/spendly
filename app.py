@@ -1,6 +1,7 @@
+import calendar
 import os
 import sqlite3
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from flask import (
     Flask,
@@ -181,6 +182,84 @@ def _member_since(created_at):
     return datetime.fromisoformat(created_at).strftime("%B %Y")
 
 
+DATE_FORMAT_ERROR = "Dates must be in YYYY-MM-DD format."
+DATE_ORDER_ERROR = "Start date must be on or before end date."
+
+
+def _parse_iso_date(value):
+    """'' -> None; YYYY-MM-DD -> date; anything else raises ValueError."""
+    if not value:
+        return None
+    return datetime.strptime(value, "%Y-%m-%d").date()
+
+
+def _parse_date_filter(args):
+    """Validate ?date_from / ?date_to. Return (date_from, date_to, error).
+
+    Bounds are normalised ISO strings or None. On error both bounds are None,
+    so the page falls back to all-time data, and `error` is the message.
+    """
+    try:
+        start = _parse_iso_date(args.get("date_from", "").strip())
+        end = _parse_iso_date(args.get("date_to", "").strip())
+    except ValueError:
+        return None, None, DATE_FORMAT_ERROR
+    if start and end and start > end:
+        return None, None, DATE_ORDER_ERROR
+    return (
+        start.isoformat() if start else None,
+        end.isoformat() if end else None,
+        None,
+    )
+
+
+def _date_presets(today):
+    """Preset ranges relative to `today`: label, date_from, date_to (ISO or None)."""
+    last_day = calendar.monthrange(today.year, today.month)[1]
+    return [
+        {"label": "All time", "date_from": None, "date_to": None},
+        {
+            "label": "This month",
+            "date_from": today.replace(day=1).isoformat(),
+            "date_to": today.replace(day=last_day).isoformat(),
+        },
+        {
+            "label": "Last 30 days",
+            "date_from": (today - timedelta(days=29)).isoformat(),
+            "date_to": today.isoformat(),
+        },
+        {
+            "label": "This year",
+            "date_from": date(today.year, 1, 1).isoformat(),
+            "date_to": date(today.year, 12, 31).isoformat(),
+        },
+    ]
+
+
+def _date_filter_context(args, date_from, date_to, error):
+    """Build the `date_filter` dict for profile.html.
+
+    On error the inputs echo the raw submitted values, while `active` stays
+    False (both bounds are None), so the template never runs `short_date` on
+    unparsed input. A preset is current when its bounds equal the applied ones.
+    """
+    if error:
+        echo_from, echo_to = args.get("date_from", ""), args.get("date_to", "")
+    else:
+        echo_from, echo_to = date_from or "", date_to or ""
+    presets = [
+        {**preset, "current": (preset["date_from"], preset["date_to"]) == (date_from, date_to)}
+        for preset in _date_presets(date.today())
+    ]
+    return {
+        "date_from": echo_from,
+        "date_to": echo_to,
+        "active": bool(date_from or date_to),
+        "error": error,
+        "presets": presets,
+    }
+
+
 @app.route("/profile")
 def profile():
     user_id = session.get("user_id")
@@ -192,6 +271,8 @@ def profile():
         session.clear()
         return redirect(url_for("login"))
 
+    date_from, date_to, error = _parse_date_filter(request.args)
+
     return render_template(
         "profile.html",
         user={
@@ -199,10 +280,11 @@ def profile():
             "email": user["email"],
             "member_since": _member_since(user["created_at"]),
         },
-        stats=get_expense_stats(user_id),
-        transactions=get_user_expenses(user_id),
-        category_breakdown=get_category_breakdown(user_id),
-    )
+        stats=get_expense_stats(user_id, date_from, date_to),
+        transactions=get_user_expenses(user_id, date_from, date_to),
+        category_breakdown=get_category_breakdown(user_id, date_from, date_to),
+        date_filter=_date_filter_context(request.args, date_from, date_to, error),
+    ), 400 if error else 200
 
 
 @app.route("/terms")
