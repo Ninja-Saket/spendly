@@ -42,10 +42,44 @@
                     </dd>
                 </div>
             </dl>
-            {% if transactions %}
+            {% if date_filter.active %}
+            <p class="ledger-period mono">{{ date_filter.date_from|short_date or "Start" }} – {{ date_filter.date_to|short_date or "Today" }}</p>
+            {% elif transactions %}
             <p class="ledger-period mono">{{ transactions[-1].date|short_date }} – {{ transactions[0].date|short_date }}</p>
             {% endif %}
         </div>
+    </section>
+
+    {# Date filter: plain GET form, state lives in the URL only #}
+    <section class="date-filter" aria-labelledby="filter-heading">
+        <h2 id="filter-heading" class="section-label">Date range</h2>
+
+        {% if date_filter.error %}
+        <p class="filter-error" role="alert">{{ date_filter.error }}</p>
+        {% endif %}
+
+        <form class="filter-form" method="get" action="{{ url_for('profile') }}">
+            <div class="filter-field">
+                <label for="date_from">From</label>
+                <input class="filter-input mono" type="date" id="date_from" name="date_from" value="{{ date_filter.date_from }}">
+            </div>
+            <div class="filter-field">
+                <label for="date_to">To</label>
+                <input class="filter-input mono" type="date" id="date_to" name="date_to" value="{{ date_filter.date_to }}">
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn-primary filter-apply">Apply</button>
+                {% if date_filter.active %}<a class="filter-clear" href="{{ url_for('profile') }}">Clear</a>{% endif %}
+            </div>
+        </form>
+
+        <nav class="filter-presets" aria-label="Date presets">
+            <ul class="preset-list">
+                {% for preset in date_filter.presets %}
+                <li><a class="preset-link" href="{{ url_for('profile', date_from=preset.date_from, date_to=preset.date_to) }}"{% if preset.current %} aria-current="true"{% endif %}>{{ preset.label }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
     </section>
 
     {# The ₹100 grid: one square per percent of spending #}
@@ -83,7 +117,11 @@
             </div>
         </figure>
 
+        {% if date_filter.active %}
+        <p class="breakdown empty-note">No expenses in this date range. <a href="{{ url_for('profile') }}">Clear filter</a></p>
+        {% else %}
         <p class="breakdown empty-note">No expenses yet. <a href="{{ url_for('add_expense') }}">Add your first one</a> to see where your money goes.</p>
+        {% endif %}
         {% endif %}
     </section>
 
@@ -114,6 +152,8 @@
                 </tbody>
             </table>
         </div>
+        {% elif date_filter.active %}
+        <p class="empty-note">No expenses in this date range. <a href="{{ url_for('profile') }}">Clear filter</a></p>
         {% else %}
         <p class="empty-note">No expenses yet. <a href="{{ url_for('add_expense') }}">Add your first one</a> to see where your money goes.</p>
         {% endif %}

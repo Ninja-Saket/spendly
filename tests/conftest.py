@@ -1,6 +1,8 @@
+import itertools
 import os
 import sys
 import tempfile
+from datetime import date
 
 import pytest
 
@@ -45,3 +47,44 @@ def fresh_db(app, db_path):
 def seeded_db(fresh_db):
     db_module.seed_db()
     return fresh_db
+
+
+@pytest.fixture
+def demo_id(seeded_db):
+    """Id of the seeded demo user."""
+    return db_module.get_user_by_email("demo@spendly.com")["id"]
+
+
+@pytest.fixture
+def make_user(fresh_db):
+    """Factory: create a user with a unique email and return its id."""
+    counter = itertools.count(1)
+
+    def _make(name=None, email=None, password="secret123"):
+        n = next(counter)
+        return db_module.create_user(
+            name or f"User {n}", email or f"user{n}@example.com", password
+        )
+
+    return _make
+
+
+@pytest.fixture
+def add_expense(fresh_db):
+    """Factory: insert an expense for `user_id` and return its id."""
+
+    def _add(user_id, amount, category="Food", date_str=None, description=None):
+        conn = db_module.get_db()
+        try:
+            with conn:
+                cur = conn.execute(
+                    "INSERT INTO expenses (user_id, amount, category, date, description) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (user_id, amount, category,
+                     date_str or date.today().isoformat(), description),
+                )
+            return cur.lastrowid
+        finally:
+            conn.close()
+
+    return _add
